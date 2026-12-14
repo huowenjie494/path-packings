@@ -1,0 +1,596 @@
+% !TeX program = xelatex
+% Self-contained AMS manuscript. Run XeLaTeX twice for cross-references.
+% The figure uses TikZ. All references are listed at the end of this file.
+\documentclass[12pt,a4paper,leqno]{amsart}
+\usepackage[margin=1in,headsep=13pt,headheight=13pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{enumitem}
+\usepackage{xcolor,tikz}
+\usepackage{microtype}
+\usepackage[unicode,hidelinks,bookmarksnumbered]{hyperref}
+\definecolor{ink}{HTML}{1A425C}
+\definecolor{selected}{HTML}{006F6B}
+\definecolor{omitted}{HTML}{A53820}
+% Fill in these fields for an author byline. Empty fields are omitted.
+\def\PaperAuthors{Wenjie Huo}
+\def\PaperAddress{}
+\def\PaperEmail{wjhuo021030@stu.suda.edu.cn}
+\newcommand{\PaperKeywords}{Binomial edge ideal, Castelnuovo--Mumford regularity,
+  path packing, linear forest, induced path}
+\newcommand{\PaperAbstract}{%
+For a finite simple graph \(G\), let \(r(G)\) be the maximum number of edges
+in a linear forest in \(G\). We prove that the binomial edge ideal
+\(J_G\) satisfies \(\reg(R_G/J_G)\le r(G)\) over every field. The same
+bound holds when the maximum is restricted to forests containing a
+prescribed edge. We also characterize the graphs for which LaClair's
+lower bound \(\nu(G)\) equals \(r(G)\). In these graphs the triangles
+are vertex-disjoint and each of their vertices has degree three.
+We use the degrees and triangles to specify candidate edge sets, then
+apply a connectivity test to recover all optimal packings that witness
+equality. This gives an explicit formula for the regularity.}
+\hypersetup{pdftitle={Path packings and the regularity of binomial edge ideals},
+  pdfauthor={\PaperAuthors},
+  pdfsubject={Questions 4.1 and 4.2 of LaClair},
+  pdfkeywords={binomial edge ideals, regularity, path packings, induced paths}}
+\newcommand{\ifprovided}[2]{\ifx#1\empty\else#2\fi}
+\newcommand{\amscut}{\ifx\PaperAuthors\empty\newpage\fi}
+\newcommand{\papertag}[1]{\par\noindent{\bfseries#1.}\enspace\ignorespaces}
+\title[Path packings and regularity]{Path packings and the regularity\\of binomial edge ideals}
+\ifprovided{\PaperAuthors}{\author{\PaperAuthors}}
+\ifprovided{\PaperAddress}{\address{\PaperAddress}}
+\ifprovided{\PaperEmail}{\email{\PaperEmail}}
+\subjclass[2020]{Primary 13D02, 13F70. Secondary 05C38, 05C70}
+\keywords{\PaperKeywords}
+\date{}
+\setlength{\parskip}{1.4pt plus .4pt}
+\linespread{1.025}
+\theoremstyle{plain}
+\newcommand{\makefront}{\begin{abstract}\PaperAbstract\end{abstract}\maketitle
+  \ifx\PaperAuthors\empty\markboth{PATH PACKINGS AND REGULARITY}{BINOMIAL EDGE IDEALS}\fi}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{example}[theorem]{Example}
+\setlist[enumerate,1]{label=\textup{(\roman*)},leftmargin=2.6em,
+  itemsep=2pt,topsep=3pt,parsep=0pt,partopsep=0pt}
+\newcommand{\reg}{\operatorname{reg}}
+\newcommand{\heightJ}{\operatorname{ht}}
+\newcommand{\T}{\mathcal T}
+\newcommand{\LL}{\mathcal L}
+\newcommand{\minus}{\setminus}
+\newcommand{\defn}[1]{\emph{#1}}
+\newcommand{\pth}[1]{[#1]}
+\newcommand{\linktitle}[2]{\href{#1}{\emph{#2}}}
+\setlength{\emergencystretch}{1em}
+\allowdisplaybreaks[1]
+\clubpenalty=9000
+\widowpenalty=9000
+\displaywidowpenalty=9000
+\raggedbottom
+
+\begin{document}
+\makefront
+
+\section{Introduction}\label{sec:intro}
+Let \(G\) be a finite simple graph and let \(K\) be a field. In the standard
+graded polynomial ring \(R_G=K[x_i,y_i\mid i\in V(G)]\), consider the
+binomial edge ideal introduced in \cite{HHHKR,Ohtani},
+\[
+  J_G=(x_i y_j-x_j y_i\mid \{i,j\}\in E(G)).
+\]
+Write \(\rho(G)=\reg(R_G/J_G)\). LaClair proved that
+\(\rho(G)\le \heightJ J_G\) and asked whether the height can be replaced
+by the maximum size of a path packing \cite{Questions}. A second question
+asks when this packing number agrees with the lower bound \(\nu(G)\)
+from \cite{DOIP}. We use the numbering of Questions~4.1 and~4.2 in
+the preprint version of \cite{Questions}.
+
+\papertag{Two kinds of path packings}
+A \defn{packing} is a set \(F\subseteq E(G)\) such that every component
+of \((V(G),F)\) is a path, possibly a single vertex. We identify \(F\)
+with this spanning linear forest and put
+\[
+  \LL(G)=\{F\subseteq E(G)\mid F\text{ is a packing}\},
+  \qquad r(G)=\max_{F\in\LL(G)} |F|.
+\]
+Here \(|F|\) counts edges. This is the invariant of
+\cite[Definition~2.5]{LP}. It equals the binomial grade of \(J_G\)
+\cite{HHM,LP}, so \(r(G)\le\heightJ J_G\). Indeed, the binomials
+of any packing form a regular sequence. Label the vertices of each path
+consecutively from one end to the other. In lexicographic order with
+\(x_1>\cdots>x_n>y_1>\cdots>y_n\), where \(n=|V(G)|\), their leading
+monomials are pairwise coprime.
+
+Let \(P_1,\ldots,P_m\) be the nontrivial components of a packing \(F\) and
+put \(U=\bigcup_i V(P_i)\). We call \(F\) a \defn{DOIP packing} if every
+\(P_i\) is induced in \(G\) and the paths can be ordered and oriented,
+with initial and final vertices \(s_i,t_i\), so that whenever \(i\le j\)
+every induced path from \(s_i\) to \(t_j\) in \(G[U]\) contains some
+\(P_h\) as a subgraph. This is the directed oriented induced paths
+condition of \cite[Definitions~17 and~29]{DOIP}, with the paths indexed
+in the chosen order. Singleton paths may be dropped without changing the
+edge count or destroying the condition. The empty packing is allowed.
+Define
+\[
+    \nu(G)=\max\{|F|\mid F\in\LL(G)\text{ is a DOIP packing}\}.
+\]
+
+\papertag{Main results}
+LaClair's lower bound \cite[Theorem~30]{DOIP} and
+Theorem~\ref{thm:clique} below give
+\begin{equation}\label{eq:chain}
+  \boxed{\quad \nu(G)\le \rho(G)\le r(G)\le \heightJ J_G .\quad}
+\end{equation}
+The inequality \(\rho(G)\le r(G)\) answers Question~4.1. One obstacle
+to induction is that completing a neighborhood to a clique can increase
+\(r\). For the center of a star \(K_{1,d}\), this operation raises \(r\)
+from \(2\) to \(d\) when \(d\ge3\). In Section~\ref{sec:bound} we control
+the added edges by prescribing how the paths meet a clique.
+
+Theorem~\ref{thm:criterion} answers Question~4.2 without computing either
+maximum. In Sections~\ref{sec:structure} and~\ref{sec:proof} we show how
+the omitted edges of an optimal packing constrain the triangles and
+vertices of degree at least three. Section~\ref{sec:examples} shows why
+the local restrictions must be supplemented by a connectivity test.
+
+\section{A regularity bound from a prescribed clique}\label{sec:bound}
+For a nonempty clique \(Q\) of \(G\), possibly a singleton, set
+\[
+ \lambda_Q(G)=\max\left\{|F|\ \middle|\
+ \begin{array}{l}
+   F\in\LL(G),\quad d_F(u)\le 1\text{ for every }u\in Q,\\
+   |V(P)\cap Q|\le1\text{ for every component }P\text{ of }F
+ \end{array}\right\}.
+\]
+Here \(d_F(u)\) is the degree in the forest. The empty edge set is feasible.
+If \(a,b\) are distinct vertices of \(Q\), they lie in different components
+and each has degree at most one. Adding \(ab\) joins these components into
+a path. Thus
+\begin{equation}\label{eq:join}
+  1+\lambda_Q(G)\le r(G) \qquad (|Q|\ge2).
+\end{equation}
+
+\begin{theorem}\label{thm:clique}
+For every nonempty clique \(Q\) of \(G\) one has
+\(\rho(G)\le 1+\lambda_Q(G)\). In particular, \(\rho(G)\le r(G)\)
+for every finite simple graph \(G\).
+\end{theorem}
+
+\begin{proof}
+Write \(G_v\) for the graph obtained by completing \(N_G(v)\) to a
+clique. For a nonsimplicial vertex \(v\), Ohtani's decomposition
+\cite[Lemma~4.8]{Ohtani} gives
+\[
+ J_G=I\cap H,\qquad I=J_{G_v},\quad H=(x_v,y_v)+J_{G-v},
+ \qquad I+H=(x_v,y_v)+J_{G_v-v}.
+\]
+The difference map from \(R_G/I\oplus R_G/H\) onto \(R_G/(I+H)\) has
+kernel isomorphic to \(R_G/J_G\). The regularity inequality for this exact sequence gives
+\begin{equation}\label{eq:ohtani}
+ \rho(G)\le\max\{\rho(G-v),\ \rho(G_v),\ \rho(G_v-v)+1\}.
+\end{equation}
+The Koszul complex on \(x_v,y_v\) shifts internal and homological degrees equally,
+so the two vertex-deleted quotients have the same regularity over \(R_G\) and \(R_{G-v}\).
+
+Induct on \(|V(G)|+|E(\overline G)|\), the number of vertices plus the
+number of missing edges. Deleting a vertex or adding an edge decreases
+this integer. We have \(\rho(K_1)=0\) and \(\rho(K_n)=1\) for \(n\ge2\)
+by the Eagon--Northcott resolution \cite{EN}.
+
+If \(G\) has components \(G_1,\ldots,G_s\), \(s>1\), take \(Q\subseteq
+V(G_1)\). For each \(i>1\), induction applied to the ends of any edge and
+\eqref{eq:join} give \(\rho(G_i)\le r(G_i)\). This also holds for isolated
+vertices. The minimal resolutions tensor over \(K\), and packings may be
+chosen independently in different components. Hence
+\[
+ \rho(G)=\sum_i\rho(G_i)\le 1+\lambda_Q(G_1)+\sum_{i>1}r(G_i)
+       =1+\lambda_Q(G).
+\]
+
+Now suppose that \(G\) is connected and noncomplete. Enlarging \(Q\) can only
+decrease \(\lambda_Q(G)\), so we may take \(Q\) maximal. Choose an edge
+\(vw\) with \(v\in Q\) and \(w\notin Q\). Such an edge exists by
+connectedness. Maximality gives a vertex of \(Q\minus\{v\}\) nonadjacent to
+\(w\), so \(v\) is nonsimplicial. Put
+\[
+ Q_0=Q\minus\{v\},\qquad D=N_G(v),\qquad t=\lambda_D(G_v-v).
+\]
+Since \(Q_0\ne\varnothing\), adding \(v\) as an isolated vertex gives
+\(\rho(G-v)\le 1+\lambda_{Q_0}(G-v)\le1+\lambda_Q(G)\) by induction.
+In \(G_v\), the constraint for \(D\cup\{v\}\) forces \(v\) to be isolated.
+Consequently \(\lambda_{D\cup\{v\}}(G_v)=t\), and induction gives
+\(\rho(G_v)\le 1+t\) and \(\rho(G_v-v)\le1+t\).
+
+A forest \(F\) attaining \(t\) uses no added edge, as every such edge has
+both ends in \(D\). The component containing \(w\) meets \(D\)
+only at \(w\), so it misses \(Q_0\subseteq D\). As \(d_F(w)\le1\), adding
+\(v\) and \(vw\) extends that component to a path meeting \(Q\) only at its
+new end \(v\). Thus \(t+1\le\lambda_Q(G)\).
+By \eqref{eq:ohtani}, \(\rho(G)\le\max\{1+\lambda_Q(G),1+t,2+t\}
+=1+\lambda_Q(G)\). Now use \eqref{eq:join} if \(G\) has an edge.
+Otherwise \(\rho(G)=r(G)=0\).
+\end{proof}
+
+\begin{corollary}\label{cor:edge}
+For an edge \(e=ab\), let \(r_e(G)=\max\{|F|\mid F\in\LL(G),\ e\in F\}\).
+Then \(\rho(G)\le 1+\lambda_{\{a,b\}}(G)=r_e(G)\le r(G)\).
+\end{corollary}
+\begin{proof}
+Deleting \(e\) reverses the construction in \eqref{eq:join}. Apply Theorem~\ref{thm:clique}.
+\end{proof}
+
+\section{A criterion for equality}\label{sec:criterion}
+To study Question~4.2, we express the DOIP condition in terms of vertex deletions.
+
+\papertag{Connectivity test}
+Given \(F\subseteq E(G)\), first require that its nontrivial components
+\(P_1,\ldots,P_m\) be paths induced in \(G\). Put \(U=\bigcup_{h=1}^m V(P_h)\).
+There must be an order and orientations of the paths, with ends \(s_i,t_i\)
+as in Section~\ref{sec:intro}, for which the following holds.
+For every choice of \(w_h\in V(P_h)\), \(1\le h\le m\), put
+\(X=\{w_1,\ldots,w_m\}\) and require
+\begin{equation}\label{eq:test}
+ \boxed{\quad G[U\minus X]\text{ has no path from }s_i\text{ to }t_j
+            \text{ for }1\le i\le j\le m.\quad}
+\end{equation}
+If an endpoint is deleted there is no such path. The empty set of edges
+passes the test.
+
+\begin{proposition}\label{prop:test}
+An edge set passes the connectivity test if and only if it is a DOIP packing.
+\end{proposition}
+\begin{proof}
+Fix an order and orientations. Suppose an induced path \(W\) from \(s_i\)
+to \(t_j\), \(i\le j\), contains no \(P_h\) as a subgraph. If \(W\)
+contained all vertices of \(P_h\), inducedness of \(W\) would force every
+edge of \(P_h\) to lie in \(W\). We may therefore choose
+\(w_h\in V(P_h)\minus V(W)\) for every \(h\). The path \(W\) survives
+in \(G[U\minus X]\). Conversely, any connection in this graph gives a
+shortest such path. It is induced in \(G[U]\) and misses a vertex of
+each \(P_h\), violating the DOIP condition.
+\end{proof}
+
+For fixed orientations, draw an arc \((i,j)\) if some deletion set \(X\)
+leaves \(s_i\) connected to \(t_j\). An order exists exactly when this
+digraph is acyclic, counting loops as cycles. Indeed, every arc must point
+to an earlier index, and a reverse topological order has this property.
+This reformulates \cite[Theorem~24]{DOIP}. The test may take exponential time.
+
+\papertag{Local data}
+Let \(\T\) be the set of all triangles of \(G\). Write
+\[
+ L=\{v\in V(G)\mid d_G(v)\le2\},\qquad
+ C=\bigcup_{T\in\T}V(T),\qquad B=V(G)\minus(L\cup C).
+\]
+For \(b\in B\), let \(q(b)=|N_G(b)\cap L|\), and put
+\[
+ A=\{b\in B\mid q(b)\ge2\},\qquad Z=\{b\in B\mid q(b)=0\}.
+\]
+
+Every vertex of \(B\) has degree at least three and lies on no triangle.
+Condition~(i) below ensures \(L\cap C=\varnothing\).
+\amscut
+\begin{theorem}\label{thm:criterion}
+For every finite simple graph \(G\), \(\nu(G)=r(G)\) if and only if
+the following hold.
+\begin{enumerate}
+\item\label{it:tri} The triangles are pairwise vertex-disjoint. Each vertex
+of a triangle has degree three, and its unique neighbor outside that
+triangle belongs to \(L\).
+\item\label{it:part} \(B=A\sqcup Z\), and every edge of \(G[B]\) joins
+\(A\) to \(Z\).
+\item\label{it:choose} Some edge set constructed as follows passes the connectivity test.
+Take all edges of
+\(G[L]\). For each \(a\in A\), choose two edges from \(a\) to distinct
+vertices of \(L\). For each triangle, take its three edges to the outside
+and choose exactly one of its three internal edges. Take no other edges.
+\end{enumerate}
+Under \textup{(i)} and \textup{(ii)}, one has
+\[
+ \nu(G)\le \rho(G)\le r(G)\le M,
+ \qquad M=|E(G[L])|+2|A|+4|\T|.
+\]
+Under all three conditions, \(\nu(G)=\rho(G)=r(G)=M\).
+The choices passing the test are exactly the DOIP packings of size \(r(G)\).
+\end{theorem}
+
+Under (i) and (ii) the independent choices give exactly
+\(3^{|\T|}\prod_{a\in A}\binom{q(a)}{2}\) candidates before testing.
+Both \(r\) and \(\nu\) are additive on components. Packings restrict to
+components, and DOIP orders on separate components can be concatenated.
+
+\section{Edges omitted by an optimal packing}\label{sec:structure}
+Assume \(\nu(G)=r(G)\). Fix a DOIP packing \(F\) with \(|F|=r(G)\) and
+an order and orientations witnessing \eqref{eq:test}. Call an edge
+\defn{selected} if it lies in \(F\), and \defn{omitted} otherwise. An omitted neighbor of \(u\) is a vertex
+\(v\) with \(uv\in E(G)\minus F\).
+Write \(d(v)=d_F(v)\). We call \(v\) a \defn{terminal} if \(d(v)=1\)
+and \defn{saturated} if \(d(v)=2\). An uncovered vertex has \(d(v)=0\).
+
+A path in \(G[U]\) from \(s_i\) to \(t_j\), \(i\le j\), that misses a vertex
+of every \(P_h\) contradicts \eqref{eq:test} by deleting one missed vertex
+per path. Also, any larger packing contradicts \(|F|=r(G)\), even if its
+paths have chords.
+
+\begin{lemma}\label{lem:omitted}
+Every omitted edge has exactly one saturated endpoint.
+\end{lemma}
+\begin{proof}
+The endpoints of an omitted edge \(uv\) lie in different components of
+\(F\), since the nontrivial components are induced. If both degrees were
+at most one, adding \(uv\) would join two paths. If both were two, let
+\(u\in V(P_i)\), \(v\in V(P_j)\) with \(i<j\), after interchanging the
+ends if necessary. Follow \(P_i\) from \(s_i\) to \(u\), cross \(uv\),
+and follow \(P_j\) from \(v\) to \(t_j\). This path misses \(t_i\) and
+\(s_j\) and avoids every other component, contrary to \eqref{eq:test}.
+\end{proof}
+
+\begin{lemma}\label{lem:terminal}
+A terminal \(z\) has at most two neighbors along omitted edges.
+If there are two, they are consecutive internal vertices of the same
+selected path. In particular, a terminal of graph degree at least three
+has degree three in \(G\) and belongs to a triangle.
+\end{lemma}
+\begin{proof}
+By Lemma~\ref{lem:omitted} all such neighbors are internal vertices of
+paths other than the path of \(z\). If \(x,y\) lie on distinct paths,
+join a proper prefix of the earlier path to a proper suffix of the later
+one through \(x,z,y\), interchanging \(x,y\) if necessary. Only \(z\)
+is used on its own path, contradicting \eqref{eq:test}.
+
+If \(x,y\) are nonconsecutive on the same \(P_i\), replace the segment
+between them by \(x,z,y\). The new path from \(s_i\) to \(t_i\) misses
+an internal vertex of that segment and uses only \(z\) from its own path,
+violating \eqref{eq:test} with \(i=j\). Thus the neighbors are pairwise
+consecutive. There are at most two, and a pair forms a triangle with \(z\).
+\end{proof}
+
+\begin{lemma}\label{lem:adjacent}
+If \(u,v\) are adjacent saturated vertices with \(d_G(u),d_G(v)\ge3\),
+then \(uv\in F\). Each has precisely one omitted edge, and these two
+edges have the same terminal \(z\) as their other endpoint.
+\end{lemma}
+\begin{proof}
+Lemma~\ref{lem:omitted} forces \(uv\in F\). Choose omitted edges
+\(ux,vy\), which exist by the degree assumption. Both \(x,y\) lie
+outside the path \(P\) containing \(uv\) and have selected degree at
+most one. If \(x\ne y\), remove \(uv\) and add \(ux,vy\).
+When \(x,y\) lie in different components, these edges extend the two
+pieces of \(P\) separately. In a common component, \(x,y\) are its
+two ends, so that component joins the pieces into one path.
+Either way the new packing gains one edge.
+
+Thus every choice has \(x=y\), and both omitted neighbor sets are the
+same singleton \(\{z\}\). If \(d(z)=0\), replacing \(uv\) by \(uz,zv\)
+again gains an edge. Hence \(d(z)=1\).
+\end{proof}
+
+\begin{corollary}\label{cor:leaves}
+If \(G\) is connected, has an edge and satisfies \(\nu(G)=r(G)\), then
+\(G\) has at least two leaves. In particular, \(\nu(G)<r(G)\) for every
+\(2\)-connected graph on at least three vertices.
+\end{corollary}
+\begin{proof}
+Since \(m\ge1\), the vertices \(s_1\) and \(t_m\) are distinct.
+An omitted neighbor of \(s_1\) would be internal to another path \(P_j\)
+by Lemma~\ref{lem:omitted}. Crossing to that neighbor and following \(P_j\)
+to \(t_j\) violates \eqref{eq:test}. An omitted neighbor of \(t_m\) would
+likewise give a path from some \(s_i\) to \(t_m\) using only a proper
+prefix of \(P_i\) and the vertex \(t_m\). Thus both vertices have degree one.
+\end{proof}
+
+\section{Triangles and the proof of the criterion}\label{sec:proof}
+We continue with the optimal packing of Section~\ref{sec:structure}.
+
+\begin{lemma}\label{lem:tri}
+Every triangle has a unique selected edge \(xy\). Its third vertex
+\(z\) satisfies \(d(z)=1\), whereas \(d(x)=d(y)=2\).
+The triangles are pairwise vertex-disjoint, and every corner has degree three in \(G\).
+\end{lemma}
+\begin{proof}
+Two selected edges would give a chord in a selected path. Three omitted
+edges are impossible by Lemma~\ref{lem:omitted}, since two of the three
+vertices must have the same saturation status. Let \(xy\) be the selected
+edge and let \(z\) be the third vertex. If \(d(z)=0\), insert \(z\) between \(x,y\), gaining an edge.
+If \(d(z)=2\), Lemma~\ref{lem:omitted} makes \(xy\) an entire path.
+If that path comes first, go from its start to \(z\) and then to the end
+of the path containing \(z\). In the opposite order, go from the start of
+the latter path to \(z\) and then to the end of \(xy\). Each construction
+uses proper parts of both paths, violating \eqref{eq:test}. Thus \(d(z)=1\)
+and both \(x,y\) are saturated.
+
+Each corner has one selected edge to the outside, so each has graph
+degree at least three. Lemmas~\ref{lem:terminal} and~\ref{lem:adjacent}
+give degree exactly three. The terminal corner determines the other two
+by its omitted edges. Each saturated corner determines the terminal by
+its unique omitted edge. This proves disjointness.
+\end{proof}
+
+\amscut
+\begin{lemma}\label{lem:outside}
+The outside neighbor of each triangle corner belongs to \(L\).
+\end{lemma}
+\begin{proof}
+Suppose both ends of an outside edge have graph degree at least three.
+By Lemma~\ref{lem:tri} this edge is selected. If both ends are saturated,
+Lemma~\ref{lem:adjacent}
+places the edge in a second triangle through the original corner.
+Otherwise some end \(z\) is a terminal, hence a triangle corner by
+Lemma~\ref{lem:terminal}. Write the edge as \(zw\), and let \(xy\) be the
+selected edge of the triangle at \(z\). By disjointness, \(zw\) is outside
+this triangle as well. The paths containing \(xy\) and \(zw\) are distinct
+because \(zx\) is omitted.
+
+If \(w\) is saturated, choose an omitted edge \(wh\). Remove \(zw\) and
+insert the isolated vertex \(z\) between \(x,y\).
+By Lemma~\ref{lem:omitted}, \(d(h)\le1\).
+Inducedness puts \(h\) outside the original path of \(w\).
+It remains outside the shortened path, and the insertion has not changed
+its degree. Adding \(wh\) therefore joins distinct components and gains one edge overall. If \(w\) is a terminal, \(zw\) is an entire component
+and \(w\) is a corner of a different triangle. Delete \(zw\) and insert
+\(z,w\) into the selected edges of their respective triangles. Even if
+those edges lie on one path, the two subdivisions gain one edge overall.
+Both cases contradict \(|F|=r(G)\).
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:criterion}]
+Lemmas~\ref{lem:tri} and~\ref{lem:outside} give (i). For \(v\in B\), Lemma~\ref{lem:terminal}
+gives \(d(v)\in\{0,2\}\). If \(d(v)=0\), every neighbor is saturated
+and has graph degree at least three, so \(q(v)=0\). If \(d(v)=2\),
+each selected neighbor belongs to \(L\). Indeed, a neighbor of higher
+degree would be a triangle corner if terminal, or would put \(v\) in
+a triangle if saturated. Lemma~\ref{lem:outside} excludes the former since \(v\notin L\),
+and Lemma~\ref{lem:adjacent} excludes the latter since \(v\notin C\). Thus \(q(v)\ge2\).
+We have proved
+\[
+ Z=\{v\in B\mid d(v)=0\},\qquad A=\{v\in B\mid d(v)=2\}.
+\]
+Every edge in \(G[B]\) is omitted and hence joins \(A\) to \(Z\).
+This proves (ii). An omitted edge in \(G[L]\) would have both endpoints
+of selected degree at most one, contrary to Lemma~\ref{lem:omitted}.
+Thus \(F\) contains all of \(E(G[L])\). The selected edges at \(A\)
+and at the triangles have precisely the form in (iii), and \(F\) passes
+the connectivity test.
+
+Conversely, assume (i) and (ii). Any packing uses at most two edges at
+each \(a\in A\). Group the three internal edges of each triangle with
+its three outside edges. At most four can be selected. Two internal
+edges preclude the outside edge at their common vertex, and three would
+make a cycle. The groups share no edges and avoid \(A\). All remaining
+edges either meet \(A\) or lie in \(G[L]\). Hence \(r(G)\le M\).
+A choice in (iii) has \(M\) edges and is DOIP by
+Proposition~\ref{prop:test}. Now \eqref{eq:chain} gives all equalities.
+\end{proof}
+
+\section{Consequences and examples}\label{sec:examples}
+When \(\nu(G)=r(G)\), Theorem~\ref{thm:clique} and \eqref{eq:join}
+force \(1+\lambda_Q(G)=r(G)\) for every clique \(Q\) with \(|Q|\ge2\).
+In particular, each edge belongs to some maximum packing by
+Corollary~\ref{cor:edge}. The converse fails even for a graph on six vertices.
+
+\begin{example}[A triangle with three leaves]\label{ex:net}
+Let \(N\) be the net, obtained from a triangle \(xyz\) by attaching
+leaves \(x',y',z'\) at \(x,y,z\), respectively. Take the ordered paths
+\(\pth{x',x,y,y'}\) and \(\pth{z,z'}\), oriented in the displayed order.
+Any path from \(x'\) to \(z'\) contains \(zz'\). The first path is the
+only induced path between its ends, since the detour through \(z\)
+has chord \(xy\). The second path is an edge. Theorem~\ref{thm:criterion}
+gives \(\nu(N)=\rho(N)=r(N)=4\), whereas \(\heightJ J_N=5\)
+\cite[Remark~3.6 in the preprint]{Questions}. Thus the packing bound is strictly sharper here than the height bound.
+\end{example}
+
+\amscut
+\begin{example}[Moving one leaf]\label{ex:squares}
+Begin with the cycle \(a,b,c,d,a\). In \(G_1\) attach leaves \(x,y\)
+to \(a,c\), respectively. In \(G_2\) attach both leaves to \(a\).
+The solid edges in Figure~\ref{fig:squares} give packings of size four.
+Both graphs satisfy (i) and (ii). In \(G_1\), \(A=\{a,c\}\) and
+\(G_1[L]\) has no edges. In \(G_2\), \(A=\{a\}\) and \(G_2[L]\)
+has edges \(bc,cd\). Thus \(M=4\) in both cases and the displayed
+packings are maximum. In \(G_1\) the
+single induced path \(\pth{x,a,b,c,y}\) also gives \(\nu(G_1)=4\).
+\end{example}
+
+\begin{figure}[ht!]
+\centering
+\begin{tikzpicture}[
+ x=1cm,y=1cm,
+ vertex/.style={circle,fill=ink,inner sep=0pt,minimum size=4.3pt},
+ taken/.style={draw=selected,line width=1.15pt,line join=round,line cap=round},
+ skipped/.style={draw=omitted,dash pattern=on 2.3pt off 2.2pt,line width=.85pt},
+ every label/.style={font=\small,inner sep=1.4pt}]
+ \foreach \sh/\num in {0/1,5.65/2}{
+  \begin{scope}[xshift=\sh cm]
+    \coordinate (a) at (0,0);
+    \coordinate (b) at (.88,.69);
+    \coordinate (c) at (1.76,0);
+    \coordinate (d) at (.88,-.69);
+    \ifnum\num=1
+      \coordinate (x) at (-1,0); \coordinate (y) at (2.76,0);
+      \draw[skipped] (a)--(d)--(c);
+      \draw[taken] (x)--(a)--(b)--(c)--(y);
+      \node[vertex,label=above:\(a\)] at (a) {};
+      \node[vertex,label=above:\(c\)] at (c) {};
+      \node[vertex,label=left:\(x\)] at (x) {};
+      \node[vertex,label=right:\(y\)] at (y) {};
+      \node[font=\small] at (.88,-1.49) {\(G_1\qquad \nu=\rho=r=4\)};
+    \else
+      \coordinate (x) at (-1,.50); \coordinate (y) at (-1,-.50);
+      \draw[skipped] (b)--(a)--(d);
+      \draw[taken] (x)--(a)--(y) (b)--(c)--(d);
+      \node[vertex,label=above:\(a\)] at (a) {};
+      \node[vertex,label=right:\(c\)] at (c) {};
+      \node[vertex,label=left:\(x\)] at (x) {};
+      \node[vertex,label=left:\(y\)] at (y) {};
+      \node[font=\small] at (.50,-1.49) {\(G_2\qquad \nu=\rho=3<4=r\)};
+    \fi
+    \node[vertex,label=above:\(b\)] at (b) {};
+    \node[vertex,label=below:\(d\)] at (d) {};
+  \end{scope}
+ }
+\end{tikzpicture}
+\caption{Maximum packings in two graphs. Solid edges are selected and dashed edges are omitted.}
+\label{fig:squares}
+\end{figure}
+
+In \(G_2\), condition~(iii) requires \(bc,cd\) and two edges incident
+to \(a\). Choosing both cycle edges at \(a\) creates a cycle. Choosing
+one creates a path with a chord. Choosing neither gives
+\(\pth{x,a,y}\) and \(\pth{b,c,d}\). Delete \(x,c\). The remaining
+path \(\pth{b,a,d}\) connects the ends of the second path in either
+orientation, violating \eqref{eq:test}. Since \(\pth{x,a,b,c}\) is
+induced, \(\nu(G_2)=3\). Nevertheless, either dashed edge of \(G_2\)
+can replace \(ay\) in the displayed packing, so \(r_e(G_2)=4\) for every
+edge \(e\).
+
+Finally, \(G_2-a\) is a three-vertex path together with two isolated
+vertices, so \(\rho(G_2-a)=2\) by \eqref{eq:chain}. In each of
+\((G_2)_a\) and \((G_2)_a-a\), all vertices except \(c\) form a clique
+\(Q\). A forest counted by \(\lambda_Q\) has at most one edge, since
+two edges through \(c\) would connect two vertices of \(Q\).
+Theorem~\ref{thm:clique} and \eqref{eq:ohtani} give
+\(\rho(G_2)\le3\), proving \(\nu(G_2)=\rho(G_2)=3<r(G_2)\).
+
+\begin{thebibliography}{9}
+\setlength{\itemsep}{1.5pt}
+\setlength{\parskip}{0pt}
+\bibitem{EN}
+J.~A. Eagon and D.~G. Northcott,
+\linktitle{https://doi.org/10.1098/rspa.1962.0170}{Ideals defined by matrices and a certain complex associated with them},
+Proc. Roy. Soc. London Ser. A \textbf{269} (1962), 188--204.
+
+\bibitem{HHHKR}
+J.~Herzog, T.~Hibi, F.~Hreinsd\'ottir, T.~Kahle and J.~Rauh,
+\linktitle{https://doi.org/10.1016/j.aam.2010.01.003}{Binomial edge ideals and conditional independence statements},
+Adv. Appl. Math. \textbf{45} (2010), no.~3, 317--333.
+
+\bibitem{HHM}
+J.~Herzog, T.~Hibi and S.~Moradi,
+\linktitle{https://arxiv.org/abs/2103.07755}{Graded ideals of K\"onig type},
+Trans. Amer. Math. Soc. \textbf{375} (2022), no.~1, 301--323.
+
+\bibitem{Questions}
+A.~LaClair,
+\linktitle{https://doi.org/10.1090/proc/17242}{A new conjecture and upper bound on the Castelnuovo--Mumford regularity of binomial edge ideals},
+Proc. Amer. Math. Soc. \textbf{153} (2025), no.~8, 3241--3252.
+Preprint \href{https://arxiv.org/abs/2405.14833v1}{arXiv:2405.14833v1}.
+
+\bibitem{DOIP}
+A.~LaClair,
+\linktitle{https://doi.org/10.37236/12562}{Combinatorics of Castelnuovo--Mumford regularity of binomial edge ideals},
+Electron. J. Combin. \textbf{32} (2025), no.~3, Paper No.~P3.31.
+Preprint \href{https://arxiv.org/abs/2307.09179v3}{arXiv:2307.09179v3}.
+
+\bibitem{LP}
+A.~LaClair,
+\linktitle{https://doi.org/10.1007/s10801-025-01439-x}{Invariants of binomial edge ideals via linear programs},
+J. Algebr. Comb. \textbf{62} (2025), Article No.~16.
+
+\bibitem{Ohtani}
+M.~Ohtani,
+\linktitle{https://doi.org/10.1080/00927870903527584}{Graphs and ideals generated by some \(2\)-minors},
+Comm. Algebra \textbf{39} (2011), no.~3, 905--917.
+\end{thebibliography}
+\end{document}
